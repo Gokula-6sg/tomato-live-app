@@ -4,7 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import paymentRoutes from "./modules/payments/payment.routes.js";
 import riderRoutes from "./modules/riders/rider.routes.js";
-
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
 import orderRoutes from "./modules/orders/order.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
@@ -30,10 +31,17 @@ app.get("/health", (req, res) => {
     });
 });
 
+app.use(
+    "/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
+
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/riders", riderRoutes);
 app.use("/api/payments", paymentRoutes);
+
 
 // 404 handler
 app.use((req, res) => {
