@@ -1,0 +1,154 @@
+
+// use prisma-8
+
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+model User {
+  id           Uuid     @id @onCreate(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  restaurant     Restaurant?
+  rider          Rider?
+  customerOrders Order[] @relation("CustomerOrders")
+  idempotencyKeys IdempotencyKey[]
+}
+
+model Restaurant {
+  id        Uuid     @id @onCreate(uuid())
+  name      String
+  address   String
+  isActive  Boolean  @default(true)
+  ownerId   Uuid     @unique
+  createdAt DateTime @default(now())
+
+  owner  User    @relation(fields: [ownerId], references: [id])
+  orders Order[]
+  menuItems MenuItem[]
+  latitude  Float?
+  longitude Float?
+}
+
+model Rider {
+  id        Uuid     @id @onCreate(uuid())
+  userId    Uuid     @unique
+  capacity  Int      @default(2)
+  isOnline  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user   User    @relation(fields: [userId], references: [id])
+  orders Order[]
+  offers DispatchOffer[]
+}
+
+model Order {
+  id           Uuid     @id @onCreate(uuid())
+  customerId   Uuid
+  restaurantId Uuid
+  riderId      Uuid?
+  status       String   @default("PLACED")
+  total        Decimal
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  customer   User       @relation("CustomerOrders", fields: [customerId], references: [id])
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  rider      Rider?     @relation(fields: [riderId], references: [id])
+
+  payment         Payment?
+  idempotencyKeys IdempotencyKey[]
+
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status])
+  @@index([riderId, status])
+  items OrderItem[]
+  dispatchOffers  DispatchOffer[]
+}
+
+
+model OrderItem {
+  id         Uuid     @id @onCreate(uuid())
+  orderId    Uuid
+  menuItemId Uuid
+  itemName   String
+  quantity   Int
+  unitPrice  Decimal
+  lineTotal  Decimal
+  createdAt  DateTime @default(now())
+
+  order    Order    @relation(fields: [orderId], references: [id])
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+
+model Payment {
+  id        Uuid     @id @onCreate(uuid())
+  orderId   Uuid     @unique
+  amount    Decimal
+  status    String   @default("PENDING")
+  provider  String   @default("MOCK")
+  providerEventId String? @unique
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model IdempotencyKey {
+  id        Uuid     @id @onCreate(uuid())
+  key       String
+  userId    Uuid
+  orderId   Uuid
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([userId, key])
+  @@index([orderId])
+
+  requestHash String
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+
+model MenuItem {
+  id           Uuid     @id @onCreate(uuid())
+  restaurantId Uuid
+  name         String
+  price        Decimal
+  isAvailable  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([restaurantId, isAvailable])
+}
+
+model DispatchOffer {
+  id        Uuid     @id @onCreate(uuid())
+  orderId   Uuid
+  riderId   Uuid
+
+  status    String   @default("PENDING")
+
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  respondedAt DateTime?
+
+  order Order @relation(fields: [orderId], references: [id])
+  rider Rider @relation(fields: [riderId], references: [id])
+
+  @@index([orderId, status, expiresAt])
+  @@index([riderId, status, expiresAt])
+}

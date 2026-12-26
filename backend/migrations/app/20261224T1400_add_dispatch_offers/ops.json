@@ -1,0 +1,351 @@
+[
+  {
+    "id": "table.DispatchOffer",
+    "label": "Create table \"DispatchOffer\"",
+    "summary": "Creates table \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DispatchOffer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DispatchOffer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DispatchOffer\"",
+        "sql": "CREATE TABLE \"public\".\"DispatchOffer\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"orderId\" uuid NOT NULL,\n  \"respondedAt\" timestamptz(3),\n  \"riderId\" uuid NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DispatchOffer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DispatchOffer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.DispatchOffer.DispatchOffer_orderId_idx_d284871b",
+    "label": "Create index \"DispatchOffer_orderId_idx_d284871b\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DispatchOffer_orderId_idx_d284871b",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DispatchOffer_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_orderId_idx_d284871b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DispatchOffer_orderId_idx_d284871b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DispatchOffer_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"DispatchOffer_orderId_idx_d284871b\" ON \"public\".\"DispatchOffer\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DispatchOffer_orderId_idx_d284871b\" exists on \"DispatchOffer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_orderId_idx_d284871b\"",
+          "i",
+          "I",
+          "\"public\".\"DispatchOffer\"",
+          "btree",
+          "[\"orderId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DispatchOffer.DispatchOffer_orderId_status_expiresAt_idx_f1a0d802",
+    "label": "Create index \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DispatchOffer_orderId_status_expiresAt_idx_f1a0d802",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\"",
+        "sql": "CREATE INDEX \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\" ON \"public\".\"DispatchOffer\" (\"orderId\", \"status\", \"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\" exists on \"DispatchOffer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_orderId_status_expiresAt_idx_f1a0d802\"",
+          "i",
+          "I",
+          "\"public\".\"DispatchOffer\"",
+          "btree",
+          "[\"orderId\",\"status\",\"expiresAt\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DispatchOffer.DispatchOffer_riderId_idx_966752c5",
+    "label": "Create index \"DispatchOffer_riderId_idx_966752c5\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DispatchOffer_riderId_idx_966752c5",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DispatchOffer_riderId_idx_966752c5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_riderId_idx_966752c5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DispatchOffer_riderId_idx_966752c5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DispatchOffer_riderId_idx_966752c5\"",
+        "sql": "CREATE INDEX \"DispatchOffer_riderId_idx_966752c5\" ON \"public\".\"DispatchOffer\" (\"riderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DispatchOffer_riderId_idx_966752c5\" exists on \"DispatchOffer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_riderId_idx_966752c5\"",
+          "i",
+          "I",
+          "\"public\".\"DispatchOffer\"",
+          "btree",
+          "[\"riderId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DispatchOffer.DispatchOffer_riderId_status_expiresAt_idx_44724456",
+    "label": "Create index \"DispatchOffer_riderId_status_expiresAt_idx_44724456\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DispatchOffer_riderId_status_expiresAt_idx_44724456",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DispatchOffer_riderId_status_expiresAt_idx_44724456\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_riderId_status_expiresAt_idx_44724456\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DispatchOffer_riderId_status_expiresAt_idx_44724456\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DispatchOffer_riderId_status_expiresAt_idx_44724456\"",
+        "sql": "CREATE INDEX \"DispatchOffer_riderId_status_expiresAt_idx_44724456\" ON \"public\".\"DispatchOffer\" (\"riderId\", \"status\", \"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DispatchOffer_riderId_status_expiresAt_idx_44724456\" exists on \"DispatchOffer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DispatchOffer_riderId_status_expiresAt_idx_44724456\"",
+          "i",
+          "I",
+          "\"public\".\"DispatchOffer\"",
+          "btree",
+          "[\"riderId\",\"status\",\"expiresAt\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DispatchOffer.DispatchOffer_orderId_fkey",
+    "label": "Add foreign key \"DispatchOffer_orderId_fkey\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DispatchOffer_orderId_fkey",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DispatchOffer_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DispatchOffer_orderId_fkey",
+          "public",
+          "\"public\".\"DispatchOffer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DispatchOffer_orderId_fkey\" on \"DispatchOffer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DispatchOffer_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DispatchOffer\"\nADD CONSTRAINT \"DispatchOffer_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"Order\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DispatchOffer_orderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DispatchOffer_orderId_fkey",
+          "public",
+          "\"public\".\"DispatchOffer\"",
+          "f",
+          "[\"orderId\"]",
+          "\"public\".\"Order\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DispatchOffer.DispatchOffer_riderId_fkey",
+    "label": "Add foreign key \"DispatchOffer_riderId_fkey\" on \"DispatchOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DispatchOffer_riderId_fkey",
+        "table": "DispatchOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DispatchOffer_riderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DispatchOffer_riderId_fkey",
+          "public",
+          "\"public\".\"DispatchOffer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DispatchOffer_riderId_fkey\" on \"DispatchOffer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DispatchOffer_riderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DispatchOffer\"\nADD CONSTRAINT \"DispatchOffer_riderId_fkey\"\nFOREIGN KEY (\"riderId\")\nREFERENCES \"public\".\"Rider\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DispatchOffer_riderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DispatchOffer_riderId_fkey",
+          "public",
+          "\"public\".\"DispatchOffer\"",
+          "f",
+          "[\"riderId\"]",
+          "\"public\".\"Rider\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
